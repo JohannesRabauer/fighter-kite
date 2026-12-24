@@ -1,0 +1,13 @@
+{
+  "name": "fighter-kite",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "One-button kite fighting in a thunderstorm",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "bots": "node tools/balance.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

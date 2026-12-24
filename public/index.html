@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7f9bb0">
+<title>Fighter Kite</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="sky" role="img"></canvas>
+
+<div id="hud" hidden>
+  <div class="hud-left"><div id="score" class="num">0</div><div id="lives" role="img"></div></div>
+  <div class="hud-mid"><div id="goal"></div><div id="pips"></div></div>
+  <button id="btn-pause" class="round" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14"/></svg></button>
+</div>
+<div id="banner" aria-live="polite"></div>
+<div id="hint" aria-live="polite"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<main id="screen"></main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
