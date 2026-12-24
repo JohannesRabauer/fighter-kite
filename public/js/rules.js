@@ -241,7 +241,10 @@ export class Storm {
       const sp = d.spin * (this.has('feather') ? 1.25 : 1);
       p.a = wrap(p.a + p.dir * sp * (0.5 + 0.5 * Math.min(1, p.slackT / 0.18)) * dt);
       const drag = Math.exp(-(this.has('feather') ? 3.2 : 2.0) * dt);
-      p.vx *= drag; p.vy = p.vy * drag + 42 * dt;
+      p.vx *= drag; p.vy = p.vy * drag + 30 * dt;
+      // A loose kite never sinks onto the roofs by itself; only pulling into them earths it.
+      const over = this.floor - 95 - p.y;
+      if (over < 60) p.vy -= (60 - over) * 5 * dt;
     }
     this.carry(p, dt);
     // charge
@@ -296,13 +299,16 @@ export class Storm {
       if (bounce && Math.sin(k.a) < 0 && k.hold) { k.a = wrap(-k.a); this.emit('edge', { i: k.i, x: k.x, y: k.y }); }
     }
     const low = this.floor - 34;
+    const pulledDown = k.isPlayer && (k.hold || k.vy > 150);
     if (k.y > low) {
       k.y = low;
       if (k.vy > 0) k.vy *= -0.6;
       if (bounce) {
         if (k.hold && Math.sin(k.a) > 0) k.a = wrap(-k.a);
-        if (level(k) > 0) { this.emit('earth', { i: k.i, x: k.x, y: k.y, n: level(k) }); }
-        k.charge = 0; k.over = 0;
+        if (pulledDown) {
+          if (level(k) > 0) this.emit('earth', { i: k.i, x: k.x, y: k.y, n: level(k) });
+          k.charge = 0; k.over = 0;
+        }
       }
     }
     // Whoever holds the line runs along the roofs below the kite.
@@ -726,7 +732,7 @@ export class Storm {
     this.score += bonus;
     if (f.i >= 4 && !f.lost) this.feats.add('clean');
     if (f.i >= 11) this.feats.add('beyond');
-    if (f.boss && this.lives < 5) { this.lives++; this.emit('life', { x: this.W / 2, y: this.H / 2 }); }
+    if ((f.boss || (f.i > 3 && f.i < 8)) && this.lives < 5) { this.lives++; this.emit('life', { x: this.W / 2, y: this.H / 2 }); }
     this.emit('clear', { i: f.i, bonus, boss: f.boss });
   }
 

@@ -398,13 +398,13 @@ export class Renderer {
     g.beginPath(); g.arc(bx, by, R - 4, 0, TAU); g.fillStyle = col; g.fill();
     g.fillStyle = '#fffaf0'; g.font = `800 28px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, bx, by + 1.5);
     if (p.over > 0) {
-      const f = p.over / p.def.over, R2 = 92, clap = s.has('drum') ? 1 : CLAP_AT / p.def.over;
+      const f = p.over / p.def.over, R2 = 108, clap = s.has('drum') ? 1 : CLAP_AT / p.def.over;
       g.lineWidth = 15; g.strokeStyle = INK; g.beginPath(); g.arc(p.x, p.y, R2, 0, TAU); g.stroke();
       g.lineWidth = 9; g.strokeStyle = '#7fd0c4'; g.beginPath(); g.arc(p.x, p.y, R2, -1.57, -1.57 + TAU * clap); g.stroke();
       if (f > clap) { g.strokeStyle = '#ff8f3a'; g.beginPath(); g.arc(p.x, p.y, R2, -1.57 + TAU * clap, -1.57 + TAU * f); g.stroke(); }
       const a = -1.57 + TAU * f; g.beginPath(); g.arc(p.x + Math.cos(a) * R2, p.y + Math.sin(a) * R2, 11, 0, TAU); g.fillStyle = '#fffaf0'; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
       const now = f <= clap;
-      if (ui) this.text(now ? ui.clapNow : ui.letGo, clamp(p.x, 130, s.W - 130), p.y < s.H * 0.4 ? p.y + 128 : p.y - 124, now ? 36 : 30, now ? '#a8f0e4' : '#ffcf3f');
+      if (ui) this.text(now ? ui.clapNow : ui.letGo, clamp(p.x, 130, s.W - 130), p.y < s.H * 0.4 ? p.y + 144 : p.y - 142, now ? 36 : 30, now ? '#a8f0e4' : '#ffcf3f');
     }
     if (s.state === 'ready' && p.pulled) this.text('✓', p.x + 62, p.y, 40, '#a8f0e4');
     if (s.players.length > 1) this.text(String(p.i + 1), p.x - 34, by, 18, '#fffaf0');

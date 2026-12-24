@@ -44,3 +44,9 @@ test('no requests to other servers and only relative paths', () => {
     assert.ok(!/https?:\/\//.test(s), f); assert.ok(!/(?:src|href)="\//.test(s), f);
   }
 });
+
+test('the game runs when the browser blocks storage', async () => {
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new Error('blocked'); } });
+  const { load, save } = await import('../public/js/store.js');
+  save('best', { storm: 5 }); assert.deepEqual(load('best', {}), { storm: 5 }); assert.equal(load('lang', ''), '');
+});
