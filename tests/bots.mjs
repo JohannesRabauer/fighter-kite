@@ -79,8 +79,8 @@ export const BOTS = {
   turtle: () => (s, i) => { const p = s.players[i]; return s.state === 'ready' || (p.y > s.H * 0.6 && Math.sin(p.a) < -0.8); },
 };
 
-export function play(name, seed, { mode = 'storm', max = 900, aspect = 1.6, done = new Set(), kites, from = 0 } = {}) {
-  const s = new Storm({ mode, seed, aspect, done, kites, from });
+export function play(name, seed, { mode = 'storm', max = 900, aspect = 1.6, done = new Set(), kites, from = 0, storm = 'thunder' } = {}) {
+  const s = new Storm({ mode, seed, aspect, done, kites, from, storm });
   const bot = BOTS[name](seed);
   const other = mode === 'duel' || mode === 'together' ? BOTS[name](seed + 999) : null;
   const causes = {}, fronts = [];
@@ -95,5 +95,5 @@ export function play(name, seed, { mode = 'storm', max = 900, aspect = 1.6, done
       if (e.type === 'clear') { fronts.push(Math.round(s.t - t0)); t0 = s.t; }
     }
   }
-  return { t: s.t, score: s.score, front: s.front.i + 1, cuts: s.cuts, catches: s.catches, chain: s.bestChain, won: s.wonAt, causes, fronts, points: s.points, state: s.state };
+  return { t: s.t, score: s.score, front: s.front.i + 1, cuts: s.cuts, catches: s.catches, chain: s.bestChain, won: s.wonAt, causes, fronts, feats: [...s.feats], points: s.points, state: s.state };
 }

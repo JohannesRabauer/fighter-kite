@@ -1,5 +1,5 @@
 // Paper kites, drawn in code. Every kite points along +x: the nose is where it will shoot.
-export const INK = '#2b2140';
+export const INK = '#2b1b33';
 const TAU = Math.PI * 2;
 
 function poly(g, pts) { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); }
@@ -24,7 +24,7 @@ function tail(g, x, len, wag, color, n = 4) {
   }
 }
 
-const SKIN = [['#d3216b', '#ffb21a', '#fff4dc'], ['#0b8a8c', '#fff4dc', '#f2603c']];
+const SKIN = [['#c8324f', '#f5b13a', '#fff6e0'], ['#1f6f96', '#fff6e0', '#f07a3c']];
 
 export function drawPlayer(g, kite, i, wag, s = 1) {
   const [a, b, c] = SKIN[i];

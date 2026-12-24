@@ -6,18 +6,19 @@
 <meta name="theme-color" content="#7f9bb0">
 <title>Fighter Kite</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="series.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="gs">
 <canvas id="sky" role="img"></canvas>
 
 <div id="hud" hidden>
-  <div class="hud-left"><div id="score" class="num">0</div><div id="lives" role="img"></div></div>
-  <div class="hud-mid"><div id="goal"></div><div id="pips"></div></div>
-  <button id="btn-pause" class="round" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14"/></svg></button>
+  <div class="mine"><div id="score" class="gs-score" role="img"></div><div id="lives" role="img"></div></div>
+  <div class="task"><div id="goal" class="gs-label"></div><div id="pips" aria-hidden="true"></div></div>
+  <div class="tools"><button id="btn-pause" class="gs-btn icon" type="button"></button><button id="btn-sound" class="gs-btn icon" type="button"></button></div>
 </div>
-<div id="banner" aria-live="polite"></div>
-<div id="hint" aria-live="polite"></div>
+<div id="banner" class="gs-hint" aria-live="polite"></div>
+<div id="hint" class="gs-hint" aria-live="polite"></div>
 <div id="toasts" aria-live="polite"></div>
 
 <main id="screen"></main>

@@ -55,3 +55,17 @@ The strong bot beats the dragon in 1 of 20 runs at first and in 11 of 20 once mo
 - Even numbers do not decide anything, they spark until one side has more.
 - Letting go when full empties the line completely. Letting go very late turns it into a thunderclap.
 - Added: catching falling kites, parts between fronts, lightning strikes that charge a tight line, and a second two-player mode, "Together".
+
+## Round 5: one series, and a reason to come back
+
+The frame now follows `STYLE.md`. Checked in headless Chrome with real touch, key and pointer events: 192 screens at six sizes in both languages, whole bot runs in every mode and storm, and reduced motion switched on in the browser.
+
+| Found | Changed |
+| --- | --- |
+| After the dragon there was nothing new to start a run for. | Three storms, each bending one rule, with own records; a star for each beaten dragon; the ending names the storm to try next. |
+| Chains are the best moment but stayed rare. | From front 2 a small flock of weak sparrows rises side by side every 17 seconds. |
+| A cut line just vanished. | It whips back to its owner, who falls over. Neighbours cheer at the windows, the kite trails its loose end. |
+| On phones the deciding numbers were about 12 px high, and "NOW: THUNDERCLAP!" ran off the edge. | Numbers grow on small screens, calls stay inside. |
+| Duels promised spare kites, which do not exist there. | The hint only shows where it is true. |
+
+Medians of 16 runs in the normal storm, before and after: beginner 63 s and 65 s (1,805 and 1,960 points), casual 102 s and 165 s (0 and 5 of 16 beat the dragon), strong 167 s and 154 s (1 and 5 of 16). Still nobody has played it live or listened to it.

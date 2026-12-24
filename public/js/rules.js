@@ -1,6 +1,6 @@
 // The whole game without a screen: seeded, fixed time step, no DOM.
 // Angles: 0 = right, y grows downwards. All times in seconds, all lengths in world units.
-import { KITES, PARTS, FRONTS, TWISTS, TWIST_IDS, RIVALS, partOpen } from './content.js';
+import { KITES, PARTS, FRONTS, TWISTS, TWIST_IDS, RIVALS, STORMS, STORM_IDS, partOpen } from './content.js';
 import { think } from './rivals.js';
 
 export const DT = 1 / 120;
@@ -43,8 +43,9 @@ export function meet(ax, ay, bx, by, cx, cy, dx, dy) {
 }
 
 export class Storm {
-  constructor({ mode = 'storm', seed = 1, kites = ['patang'], aspect = 1.6, done = new Set(), from = 0 } = {}) {
+  constructor({ mode = 'storm', seed = 1, kites = ['patang'], aspect = 1.6, done = new Set(), from = 0, storm = 'thunder', beaten = [] } = {}) {
     Object.assign(this, worldSize(aspect));
+    this.storm = storm; this.law = STORMS[storm]; this.beaten = new Set(beaten);
     this.mode = mode;
     this.seed = seed >>> 0;
     this.done = mode === 'daily' ? new Set(Object.values(PARTS).map((p) => p.goal).filter(Boolean)) : done;
@@ -79,12 +80,13 @@ export class Storm {
       charge: mode2start(KITES[id], n), ax: x, launch: 0, grace: 0, dead: 0, over: 0, knotUsed: false,
       pulled: false, line: [], size: 34, inCloud: null, vulnerable: true,
     };
+    p.charge = Math.min(p.charge, this.cap(p) - 1);
     this.shape(p);
     return p;
   }
 
   has(part) { return this.parts.includes(part); }
-  cap(p) { return p.def.max + (this.has('jar') ? 3 : 0); }
+  cap(p) { return Math.min(p.def.max, this.law.cap || 99) + (this.has('jar') ? 3 : 0); }
 
   opening() {
     // The very first pull always goes straight through an easy line.
@@ -120,6 +122,10 @@ export class Storm {
     const f = this.mode === 'duel'
       ? { id: 'duel', need: Infinity, alive: 3, mix: ['sparrow'], base: [0, 1], clouds: 3, sky: 2 }
       : this.frontAt(i);
+    if (this.law.clouds) f.clouds = this.law.clouds;
+    if (this.law.more) f.base = f.base.map((n) => n + this.law.more);
+    if (this.law.gusts) f.gusts = Math.max(f.gusts || 0, this.law.gusts);
+    f.flockIn = 9;
     f.i = i; f.t = 0; f.cuts = 0; f.pressure = 0; f.spawnIn = 0.3; f.introDone = !f.intro; f.spawned = 0; f.lost = false;
     f.gustIn = 6; f.rainIn = 1.5; f.boltIn = 7; f.rand = rng(this.seed ^ Math.imul(i + 7, 0x85EBCA6B));
     this.front = f;
@@ -220,7 +226,11 @@ export class Storm {
         const v = d.speed * 0.45;
         p.vx = p.vx * 0.35 + Math.cos(p.a) * v; p.vy = p.vy * 0.35 + Math.sin(p.a) * v;
         this.emit('pull', { i: p.i });
-      } else this.emit('slack', { i: p.i });
+      } else {
+        if (this.law.flip) p.dir = -p.dir;
+        if (this.has('vane')) p.dir = this.shortWay(p);
+        this.emit('slack', { i: p.i });
+      }
     }
     if (p.launch > 0) {
       p.launch -= dt;
@@ -270,6 +280,21 @@ export class Storm {
       }
     }
     this.shape(p);
+  }
+
+  /** Which way round the nose reaches the nearest weaker line, or a cloud, first. */
+  shortWay(p) {
+    let best = null, bd = Infinity;
+    const see = (x, y, w) => { const d = Math.hypot(x - p.x, y - p.y) + w; if (d < bd) { bd = d; best = Math.atan2(y - p.y, x - p.x); } };
+    for (const r of this.rivals) if (r.launch <= 0 && !r.hurt && !r.leaving && level(r) < level(p)) see(r.line[5].x, r.line[5].y, 0);
+    for (const c of this.clouds) if (c.juice > 1) see(c.x, c.y, 200);
+    return best === null ? p.dir : Math.sign(wrap(best - p.a)) || 1;
+  }
+
+  /** What a cut does to the winner's number: normally it costs what the loser held. */
+  pay(p, n) {
+    if (this.law.eat) { this.addCharge(p, Math.max(1, n)); return; }
+    p.charge = Math.max(0, p.charge - Math.max(this.has('bounty') ? 0 : 1, n - (this.has('bounty') ? 1 : 0)));
   }
 
   addCharge(p, g) {
@@ -337,15 +362,15 @@ export class Storm {
 
   // ---------- charge that has nowhere to go ----------
   discharge(p) {
-    const clap = p.over <= CLAP_AT || this.has('drum');
-    const n = level(p);
+    const clap = p.over <= CLAP_AT || this.has('drum') || !!this.law.clap;
+    const n = level(p), reach = CLAP_R * (this.has('horn') ? 1.5 : 1);
     p.charge = 0; p.over = 0;
     this.emit('discharge', { i: p.i, x: p.x, y: p.y, clap });
     if (!clap) return;
     this.feats.add('clap');
-    this.emit('clap', { x: p.x, y: p.y, r: CLAP_R });
+    this.emit('clap', { x: p.x, y: p.y, r: reach, i: p.i });
     let k = 0;
-    const near = this.rivals.filter((r) => r.launch <= 0 && !r.hurt && Math.hypot(r.x - p.x, r.y - p.y) < CLAP_R)
+    const near = this.rivals.filter((r) => r.launch <= 0 && !r.hurt && Math.hypot(r.x - p.x, r.y - p.y) < reach)
       .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
     for (const r of near) {
       if (level(r) <= 4) this.cutRival(p, r, k++, r.x, r.y, n, 'clap');
@@ -394,7 +419,7 @@ export class Storm {
       if (d > best) { best = d; p.x = cx; }
     }
     p.ax = p.x; p.y = this.floor - 40; p.vx = p.vy = 0; p.a = -Math.PI / 2; p.dead = 0;
-    p.charge = n === 1 ? p.def.start : 2; p.launch = 0.8; p.slackT = 0; p.over = 0; p.sag = 0.4;
+    p.charge = Math.min(n === 1 ? p.def.start : 2, this.cap(p) - 1); p.launch = 0.8; p.slackT = 0; p.over = 0; p.sag = 0.4;
     this.shape(p);
     this.emit('relaunch', { i: p.i });
   }
@@ -502,7 +527,7 @@ export class Storm {
     if (n >= 9) this.feats.add('full');
     if (level(r) >= 7) this.feats.add('giant');
     this.emit('zap', { x: at.x, y: at.y, i: p.i, from: copy(p.line), to: copy(r.line) });
-    p.charge = Math.max(0, p.charge - Math.max(1, level(r)));
+    this.pay(p, level(r));
     this.cutRival(p, r, 0, at.x, at.y, n, 'cross');
     this.chains.push({ p, x: at.x, y: at.y, k: 1, t: 0.12, n });
   }
@@ -529,7 +554,7 @@ export class Storm {
       }
       if (!best) { c.end = true; continue; }
       this.emit('hop', { x: c.x, y: c.y, x2: bx, y2: by, k: c.k, to: copy(best.line), i: c.p.i });
-      c.p.charge = Math.max(0, c.p.charge - Math.max(1, level(best)));
+      this.pay(c.p, level(best));
       this.cutRival(c.p, best, c.k, bx, by, c.n, 'chain');
       c.x = bx; c.y = by; c.k++; c.t = 0.12;
     }
@@ -557,7 +582,12 @@ export class Storm {
       if (other) { other.charge = Math.min(8, other.charge + level(r) + 1); other.mode = 'angry'; other.mt = 0; this.emit('angry', { x: other.x, y: other.y }); }
     }
     if (f.boss) {
-      if (r.kind === f.boss) { this.feats.add(f.boss); this.clearFront(); }
+      if (r.kind === f.boss) { 
+        this.feats.add(f.boss);
+        if (f.boss === 'drum' && this.storm !== 'thunder') this.feats.add(this.storm);
+        if (f.boss === 'dragon') { this.beaten.add(this.storm); if (STORM_IDS.every((id) => this.beaten.has(id))) this.feats.add('crown'); }
+        this.clearFront();
+      }
     } else if (++f.cuts >= f.need) this.clearFront();
   }
 
@@ -711,6 +741,14 @@ export class Storm {
         if (f.intro === kind && !f.introShown) { f.introShown = true; this.emit('intro', { kind, id: r.id }); }
       }
       if (f.intro === 'twin' && kind === 'twin' && !f.introShown) { f.introShown = true; this.emit('intro', { kind }); }
+    }
+    // Now and then a little flock rises side by side: weak, close together, made for a chain.
+    if (this.mode !== 'duel' && !f.boss && f.i > 0 && f.introDone && (f.flockIn -= dt) <= 0) {
+      f.flockIn = 17;
+      const n = 3 + (f.i > 5 ? 1 : 0), gap = 66, half = (n - 1) * gap / 2;
+      const x = clamp(this.spawnX(), 60 + half, this.W - 60 - half), y = this.H * (0.24 + f.rand() * 0.2);
+      for (let k = 0; k < n; k++) this.addRival('sparrow', { x: x - half + k * gap, y: y + (k % 2) * 34, charge: Math.min(1, f.base[0]), launch: 1.5 + k * 0.12 });
+      this.emit('flock', { x });
     }
     // Nobody can sit a storm out: it grows until somebody acts.
     if (this.mode !== 'duel' && f.t > (f.boss ? 75 : 48) + f.pressure * 9) {

@@ -7,6 +7,18 @@ export const KITES = {
   dragon:  { speed: 375, spin: 5.4, max: 9, over: 2.8, start: 3, lives: 2, range: 2, goal: 'dragon' },
 };
 
+// The sky a run is flown in. Each one bends a single rule for the whole run and has its own record.
+export const STORMS = {
+  thunder: {},
+  fuse:  { goal: 'drum', cap: 6, clap: true },      // full at 6, and every full release is a thunderclap
+  feast: { goal: 'giant', eat: true, clouds: 1, more: 2 },   // a win brings the loser's number instead of costing it
+  whirl: { goal: 'clean', flip: true, gusts: 1 },   // the spin turns round after every pull
+};
+export const STORM_IDS = Object.keys(STORMS);
+export const stormOpen = (id, done) => !STORMS[id].goal || done.has(STORMS[id].goal);
+/** The daily run flies through a different storm each day. day = 20260131 */
+export const dailyStorm = (day) => STORM_IDS[Math.round(Date.UTC(Math.floor(day / 1e4), Math.floor(day / 100) % 100 - 1, day % 100) / 864e5) % STORM_IDS.length];
+
 // Parts are picked one of three after every front. Those with a goal must be unlocked first.
 export const PARTS = {
   glass:    {},                    // win ties
@@ -21,6 +33,9 @@ export const PARTS = {
   net:      { goal: 'burst' },     // wide catching, catches give more charge
   feather:  { goal: 'chain3' },    // spins faster, steers sharper
   magnet:   { goal: 'hawk' },      // clouds drift towards you
+  horn:     { goal: 'fuse' },      // thunderclaps reach much further
+  bounty:   { goal: 'feast' },     // every cut costs one charge less
+  vane:     { goal: 'whirl' },     // the nose always turns the short way to the next prey
 };
 
 // need: cuts to finish; alive: how many rivals at once; mix: who comes, in order of weight
@@ -70,6 +85,10 @@ export const GOALS = [
   { id: 'dragon', kite: 'dragon' },
   { id: 'chain5' },
   { id: 'beyond' },
+  { id: 'fuse',   part: 'horn' },
+  { id: 'feast',  part: 'bounty' },
+  { id: 'whirl',  part: 'vane' },
+  { id: 'crown' },
 ];
 
 export const partOpen = (id, done) => !PARTS[id].goal || done.has(PARTS[id].goal);
