@@ -31,6 +31,13 @@ How it was played: in a real browser through the game's own pointer and key hand
 | A very short press could be lost between two frames. | Every press counts. |
 | Good bots hardly ever saw the dragon. | Fronts 5 to 7 give back a kite, and five catches make a spare one instead of six. |
 
+## Round 4: every mode to the end, both languages, phone size
+
+| Found | Changed |
+| --- | --- |
+| Duels were over in about 18 seconds, and in half of the losses the prey did it, not the opponent. | Only weak sparrows for the first 45 seconds. Duels last longer (about 28 seconds between bots) and the opponent decides nearly every point. |
+| No errors, nothing wider than the screen, every loss names both numbers. | Nothing serious left. |
+
 ## Numbers (medians of 20 runs)
 
 | Bot | Time | Points | Front |

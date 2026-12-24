@@ -118,7 +118,7 @@ export class Storm {
 
   startFront(i) {
     const f = this.mode === 'duel'
-      ? { id: 'duel', need: Infinity, alive: 3, mix: ['sparrow', 'sparrow', 'crane', 'toad'], base: [0, 3], clouds: 3, sky: 2 }
+      ? { id: 'duel', need: Infinity, alive: 3, mix: ['sparrow'], base: [0, 1], clouds: 3, sky: 2 }
       : this.frontAt(i);
     f.i = i; f.t = 0; f.cuts = 0; f.pressure = 0; f.spawnIn = 0.3; f.introDone = !f.intro; f.spawned = 0; f.lost = false;
     f.gustIn = 6; f.rainIn = 1.5; f.boltIn = 7; f.rand = rng(this.seed ^ Math.imul(i + 7, 0x85EBCA6B));
@@ -394,7 +394,7 @@ export class Storm {
       if (d > best) { best = d; p.x = cx; }
     }
     p.ax = p.x; p.y = this.floor - 40; p.vx = p.vy = 0; p.a = -Math.PI / 2; p.dead = 0;
-    p.charge = p.def.start; p.launch = 0.8; p.slackT = 0; p.over = 0; p.sag = 0.4;
+    p.charge = n === 1 ? p.def.start : 2; p.launch = 0.8; p.slackT = 0; p.over = 0; p.sag = 0.4;
     this.shape(p);
     this.emit('relaunch', { i: p.i });
   }
@@ -653,7 +653,7 @@ export class Storm {
     }
     this.bolts = this.bolts.filter((b) => b.t < b.warn + 0.5);
     if (!play) return;
-    if (this.mode === 'duel') { f.gusts = f.t > 40 ? 1 : 0; f.bolts = f.t > 75 ? 2 : 0; f.rain = f.t > 20 ? 1 : 0; }
+    if (this.mode === 'duel') { f.gusts = f.t > 40 ? 1 : 0; f.bolts = f.t > 75 ? 2 : 0; f.rain = f.t > 20 ? 1 : 0; if (f.t > 45) f.mix = ['sparrow', 'sparrow', 'crane', 'toad']; }
     if (f.gusts && (f.gustIn -= dt) <= 0) {
       f.gustIn = 11 / f.gusts;
       const h = this.H * 0.2;
