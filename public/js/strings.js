@@ -5,7 +5,7 @@ export const STRINGS = {
     tagline: 'A kite duel in a thunderstorm: cut their lines!',
     back: 'Back',
     bestIs: 'Best: {n}', bestToday: 'Today: {n}',
-    language: 'Language', restart: 'Restart',
+    language: 'Language', restart: 'Start over',
     canvas: 'The sky with your kite and its rivals',
     helpFly: 'Hold: the kite shoots where its nose points. Let go: it spins.', helpCloud: 'Dark clouds charge your line while you hold.', helpCross: 'When two lines cross, the higher number wins. The win costs you the loser\'s number.',
     helpBadge: 'Green circle: you win. White square: a tie. Red star: it beats you.', helpFull: 'Full? Let go before the ring runs out, or lightning strikes you. In the green part it becomes a thunderclap.', helpCatch: 'Catch falling kites: five make a spare one.',
