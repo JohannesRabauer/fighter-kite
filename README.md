@@ -73,3 +73,7 @@ Ziele schalten drei weitere Gewitter frei. In „Kurze Lunte“ bist du schon be
 Steuerung: allein mit Finger, Maus oder beliebiger Taste. Zu zweit linke und rechte Bildschirmhälfte oder die Tasten A und L. Esc macht Pause, M schaltet allein den Ton aus.
 
 Starten mit `npm start`, testen mit `npm test`.
+
+## Licence / Lizenz
+
+[MIT](LICENSE) © 2026 Johannes Rabauer
