@@ -6,6 +6,14 @@ Play it: https://johannesrabauer.github.io/fighter-kite/
 
 *Deutsche Fassung weiter unten.*
 
+![Fighter Kite: kites on their lines between thunderclouds above the rooftops](docs/screenshots/play.webp)
+
+<p align="center">
+  <img src="docs/screenshots/menu.webp" height="200" alt="Start screen">
+  <img src="docs/screenshots/two-players.webp" height="200" alt="Two players on one device">
+  <img src="docs/screenshots/phone.webp" height="200" alt="On a phone, in German">
+</p>
+
 ## How it works
 
 - **Clouds charge you**, but only while the line is tight. The number at your kite is your charge.
