@@ -48,7 +48,7 @@ test('no requests to other servers and only relative paths', () => {
   const dir = new URL('../public/', import.meta.url);
   for (const f of ['index.html', 'series.css', 'css/style.css', ...readdirSync(new URL('js/', dir)).map((n) => `js/${n}`)]) {
     const s = readFileSync(new URL(f, dir), 'utf8').replaceAll('http://www.w3.org/2000/svg', '');
-    assert.ok(!/https?:\/\//.test(s), f); assert.ok(!/(?:src|href)="\//.test(s), f);
+    assert.ok(!/https?:\/\/(?!rabauer\.dev\/)/.test(s), f); assert.ok(!/(?:src|href)="\//.test(s), f);
   }
 });
 

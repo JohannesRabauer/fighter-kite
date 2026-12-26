@@ -102,7 +102,7 @@ function home() {
   const b = stormBest(weather), d = todayBest(), known = done.size > 0 || load('runs', 0) > 2;
   // A locked choice stays on show, but the last open one is flown.
   const other = [look !== kite && t(`kites.${kite}`)[0], lookStorm !== weather && t(`storms.${weather}`)[0]].filter(Boolean).join(' · ');
-  const n = el(`<div class="gs-card menu ${known ? 'known' : ''}"><div class="head"><h1 class="gs-title">${t('title')}</h1><p class="gs-tag">${t('tagline')}</p></div>
+  const n = el(`<div class="gs-card menu ${known ? 'known' : ''}"><div class="head"><h1 class="gs-title">${t('title')}</h1><p class="gs-tag">${t('tagline')}</p><gs-legal game="fighter-kite"></gs-legal></div>
     ${known ? `<div class="choices">${choosers()}</div>` : ''}
     <div class="go">${btn('b-fly', w('play'), 'main', [other, b && t('bestIs', { n: num(b) })].filter(Boolean).join(' · '))}
       <div class="gs-row">${btn('b-two', w('two'))}${btn('b-daily', w('daily'), '', d ? t('bestToday', { n: num(d) }) : t(`storms.${dailyStorm(today())}`)[0])}</div>
